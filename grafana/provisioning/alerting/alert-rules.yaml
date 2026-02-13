@@ -1,0 +1,39 @@
+# Grafana Alert Rules
+# Created by: @infrastructure-agent
+
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: flash-oracle-alerts
+    folder: Flash Oracle
+    interval: 60s
+    rules:
+      - uid: brain-latency-alert
+        title: High Brain Latency
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: brain_llm_request_duration_seconds > 2
+        noDataState: NoData
+        execErrState: Error
+        for: 5m
+        annotations:
+          summary: "LLM latency is high"
+          
+      - uid: error-rate-alert
+        title: High Error Rate
+        condition: B
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            model:
+              expr: rate(brain_process_failure[5m]) > 0.05
+        for: 5m
+        annotations:
+          summary: "Error rate is above 5%"

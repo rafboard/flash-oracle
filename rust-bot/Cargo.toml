@@ -1,0 +1,54 @@
+[package]
+name = "flash-oracle"
+version = "0.1.0"
+edition = "2021"
+authors = ["Willy <clawdbot>", "Rafa"]
+
+[dependencies]
+# Async Runtime
+tokio = { version = "1.36", features = ["full"] }
+
+# Telegram Client (Grammers - MTProto)
+grammers-client = { git = "https://github.com/Lonami/grammers", rev = "686c8cd6" }
+grammers-session = { git = "https://github.com/Lonami/grammers", rev = "686c8cd6" }
+grammers-tl-types = { git = "https://github.com/Lonami/grammers", rev = "686c8cd6" }
+grammers-mtsender = { git = "https://github.com/Lonami/grammers", rev = "686c8cd6" }
+
+# HTTP & Network
+reqwest = { version = "0.11", features = ["json", "rustls-tls"] }
+futures-util = "0.3"
+
+# Serialization
+serde = { version = "1.0.219", features = ["derive"] }
+serde_json = "1.0"
+
+# Error Handling & Logging
+anyhow = "1.0"
+thiserror = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dotenv = "0.15"
+
+# Crypto & Web3
+ethers = { version = "2.0", features = ["rustls"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1.0", features = ["serde", "v4"] }
+dashmap = "5.5"
+strsim = "0.10"
+async-trait = "0.1"
+sqlx = { version = "0.7", features = ["runtime-tokio-rustls", "postgres", "uuid", "chrono", "json"] }
+rand = "0.8"
+
+# Monitoring
+metrics = "0.21"
+metrics-exporter-prometheus = "0.12"
+axum = "0.7"
+
+# Polymarket CLOB Client
+polymarket-client-sdk = "0.3"
+rust_decimal = "1.36"
+rust_decimal_macros = "1.36"
+
+[dev-dependencies]
+wiremock = "0.6"
+serial_test = "3.0"

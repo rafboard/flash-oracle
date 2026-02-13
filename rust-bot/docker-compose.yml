@@ -1,0 +1,77 @@
+services:
+  app:
+    build: .
+    container_name: flash_oracle_bot
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgres://user:password@db:5432/flash_oracle
+    depends_on:
+      db:
+        condition: service_healthy
+    logging:
+      driver: loki
+      options:
+        loki-url: "http://host.docker.internal:3100/loki/api/v1/push"
+        loki-batch-size: "400"
+    volumes:
+      - ./telegram.db:/usr/local/bin/telegram.db
+      - ./channels.json:/usr/local/bin/channels.json
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+  loki:
+    image: grafana/loki:latest
+    container_name: flash_oracle_loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./config/loki-config.yml:/etc/loki/local-config.yaml
+    command: -config.file=/etc/loki/local-config.yaml
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: flash_oracle_db
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: flash_oracle
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data_v2:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U user -d flash_oracle" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus
+    container_name: flash_oracle_prom
+    volumes:
+      - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    depends_on:
+      - app
+
+  grafana:
+    image: grafana/grafana
+    container_name: flash_oracle_grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+      - db
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/etc/grafana/dashboards
+
+volumes:
+  postgres_data_v2:
+  grafana_data:
